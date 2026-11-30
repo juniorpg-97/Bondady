@@ -1,0 +1,5 @@
+{
+  "sourceRoot": ".",
+  "entryFile": "src/main",
+  "compilerOptions": { "tsConfigPath": "tsconfig.build.json" }
+}

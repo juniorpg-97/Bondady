@@ -1,0 +1,115 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  CLIENTE
+  PERSONAL
+  ADMINISTRADOR
+}
+
+enum TipoMovimiento {
+  COMPRA
+  CANJE
+}
+
+model Usuario {
+  id           String       @id @default(uuid()) @db.Uuid
+  nombre       String
+  email        String       @unique
+  passwordHash String
+  rol          Rol
+  activo       Boolean      @default(true)
+  creadoEn     DateTime     @default(now())
+  tarjeta      Tarjeta?
+  movimientos  Movimiento[]
+  celular      String?
+  fechaNacimiento DateTime? @db.Date
+  foto         Bytes?
+  mascotas     Mascota[]
+}
+
+enum SexoMascota {
+  MACHO
+  HEMBRA
+  DESCONOCIDO
+}
+
+model Mascota {
+  id               String      @id @default(uuid()) @db.Uuid
+  propietarioId    String      @db.Uuid
+  propietario      Usuario     @relation(fields: [propietarioId], references: [id], onDelete: Cascade)
+  nombre           String
+  raza             String
+  sexo             SexoMascota
+  fechaNacimiento   DateTime?   @db.Date
+  edadMeses        Int?
+  edadRegistradaEn DateTime?   @db.Date
+  foto             Bytes?
+
+  @@index([propietarioId])
+}
+
+model Tarjeta {
+  id          String       @id @default(uuid()) @db.Uuid
+  usuarioId   String       @unique @db.Uuid
+  usuario     Usuario      @relation(fields: [usuarioId], references: [id])
+  codigo      String       @unique
+  saldo       Int          @default(0)
+  creadoEn    DateTime     @default(now())
+  movimientos Movimiento[]
+}
+
+model Producto {
+  id          String  @id @default(uuid()) @db.Uuid
+  nombre      String
+  descripcion String
+  precio      Decimal @db.Decimal(10, 2)
+  imagenUrl   String
+  activo      Boolean @default(true)
+}
+
+model Promocion {
+  id          String   @id @default(uuid()) @db.Uuid
+  nombre      String
+  descripcion String
+  imagenUrl   String
+  desde       DateTime
+  hasta       DateTime
+  activo      Boolean  @default(true)
+
+  @@index([activo, desde, hasta])
+}
+
+model Recompensa {
+  id          String       @id @default(uuid()) @db.Uuid
+  nombre      String
+  descripcion String
+  imagenUrl   String
+  costoSellos Int
+  activo      Boolean      @default(true)
+  movimientos Movimiento[]
+}
+
+model Movimiento {
+  id             String         @id @default(uuid()) @db.Uuid
+  claveOperacion String         @unique
+  tipo           TipoMovimiento
+  tarjetaId      String         @db.Uuid
+  tarjeta        Tarjeta        @relation(fields: [tarjetaId], references: [id])
+  operadorId     String         @db.Uuid
+  operador       Usuario        @relation(fields: [operadorId], references: [id])
+  recompensaId   String?        @db.Uuid
+  recompensa     Recompensa?    @relation(fields: [recompensaId], references: [id], onDelete: Restrict)
+  delta          Int
+  motivo         String
+  creadoEn       DateTime       @default(now())
+
+  @@index([tarjetaId, creadoEn, id])
+}
