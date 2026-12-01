@@ -1,8 +1,10 @@
 import { RecompensaDto } from '../catalogo/respuestas.dto.js';
 import { OperacionRegistradaDto } from '../fidelizacion/respuestas.dto.js';
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, UploadedFile, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Protegido } from '../auth/auth.guards.js';
+import { RecibirImagen } from '../catalogo/imagen-contenido.js';
+import type { Archivo } from '../imagenes/foto.js';
 import { EstadoDto } from '../catalogo/contenido.dto.js';
 import { Rol } from '../generated/prisma/client.js';
 import type { SolicitudAutenticada } from '../auth/auth.guards.js';
@@ -24,17 +26,19 @@ export class RecompensasController {
   }
 
   @Post()
+  @RecibirImagen()
   @ApiCreatedResponse({ type: RecompensaDto })
   @Protegido(Rol.ADMINISTRADOR)
-  crear(@Body() dto: CrearRecompensaDto) {
-    return this.service.crear(dto);
+  crear(@Body() dto: CrearRecompensaDto, @UploadedFile() foto?: Archivo) {
+    return this.service.crear(dto, foto);
   }
 
   @Patch(':id')
+  @RecibirImagen()
   @ApiOkResponse({ type: RecompensaDto })
   @Protegido(Rol.ADMINISTRADOR)
-  editar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EditarRecompensaDto) {
-    return this.service.editar(id, dto);
+  editar(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EditarRecompensaDto, @UploadedFile() foto?: Archivo) {
+    return this.service.editar(id, dto, foto);
   }
 
   @Patch(':id/estado')

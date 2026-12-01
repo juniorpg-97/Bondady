@@ -1,14 +1,12 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import bcrypt from 'bcrypt';
-import sharp from 'sharp';
+import { guardarFoto } from '../imagenes/foto.js';
+import type { Archivo } from '../imagenes/foto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.module.js';
 import type { EditarPerfilDto, GuardarMascotaDto } from './perfil.dto.js';
 import { usuarioPublico } from './usuarios.service.js';
 
-export const limiteFoto = 3 * 1024 * 1024;
-type Archivo = { buffer: Buffer; mimetype: string; size: number };
-const formatos = new Map([['image/jpeg', 'jpeg'], ['image/png', 'png'], ['image/webp', 'webp']]);
 const perfilSelect = { ...usuarioPublico, celular: true, fechaNacimiento: true, foto: true } satisfies Prisma.UsuarioSelect;
 
 function conFoto<T extends { foto: Uint8Array | null }>(registro: T) {
@@ -32,23 +30,6 @@ function hoy() {
   }).formatToParts();
   const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find(parte => parte.type === tipo)?.value;
   return `${valor('year')}-${valor('month')}-${valor('day')}`;
-}
-
-async function guardarFoto(archivo?: Archivo) {
-  if (!archivo) return undefined;
-  const formato = formatos.get(archivo.mimetype);
-  if (!formato || !archivo.size || archivo.size > limiteFoto) {
-    throw new BadRequestException('Elige una foto JPEG, PNG o WebP de hasta 3 MB');
-  }
-  try {
-    const imagen = sharp(archivo.buffer, { limitInputPixels: 40_000_000 });
-    if ((await imagen.metadata()).format !== formato) throw new Error('Formato distinto');
-    return new Uint8Array(await imagen.rotate().resize(640, 640, {
-      fit: 'inside', withoutEnlargement: true,
-    }).webp({ quality: 82 }).toBuffer());
-  } catch {
-    throw new BadRequestException('La foto está dañada, no coincide con su tipo o supera el tamaño permitido');
-  }
 }
 
 @Injectable()

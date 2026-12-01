@@ -1,4 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { datosContenido } from '../catalogo/imagen-contenido.js';
+import type { Archivo } from '../imagenes/foto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.module.js';
 import { CrearPromocionDto, EditarPromocionDto } from './promociones.dto.js';
@@ -19,14 +21,15 @@ export class PromocionesService {
     });
   }
 
-  crear(dto: CrearPromocionDto) {
+  async crear(dto: CrearPromocionDto, foto?: Archivo) {
     const desde = new Date(dto.desde);
     const hasta = new Date(dto.hasta);
     this.validarVigencia(desde, hasta);
-    return this.db.promocion.create({ data: { ...dto, desde, hasta } });
+    return this.db.promocion.create({ data: { imagenUrl: '', ...await datosContenido(dto, foto), desde, hasta } });
   }
 
-  async editar(id: string, dto: EditarPromocionDto & { activo?: boolean }) {
+  async editar(id: string, dto: EditarPromocionDto & { activo?: boolean }, foto?: Archivo) {
+    const datos = await datosContenido(dto, foto);
     try {
       return await this.db.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM "Promocion" WHERE id = ${id}::uuid FOR UPDATE`;
@@ -35,7 +38,7 @@ export class PromocionesService {
         const desde = dto.desde === undefined ? actual.desde : new Date(dto.desde);
         const hasta = dto.hasta === undefined ? actual.hasta : new Date(dto.hasta);
         this.validarVigencia(desde, hasta);
-        return tx.promocion.update({ where: { id }, data: { ...dto, desde, hasta } });
+        return tx.promocion.update({ where: { id }, data: { ...datos, desde, hasta } });
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {

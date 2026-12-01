@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsString, IsUrl, Length, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsString, IsUrl, Length, MaxLength, ValidateIf } from 'class-validator';
 
 export class ContenidoDto {
   @ApiProperty({ minLength: 1, maxLength: 120 })
@@ -14,10 +14,16 @@ export class ContenidoDto {
   @MaxLength(2000)
   descripcion!: string;
 
-  @ApiProperty({ format: 'uri', maxLength: 2048 })
+  @ApiPropertyOptional({ format: 'uri', maxLength: 2048 })
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(2048)
-  imagenUrl!: string;
+  imagenUrl?: string;
+
+  @ApiPropertyOptional({ enum: ['true'] })
+  @ValidateIf((_, value: unknown) => value !== undefined)
+  @IsIn(['true'])
+  quitarImagen?: 'true';
 }
 
 export class EstadoDto {

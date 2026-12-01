@@ -3,7 +3,10 @@ import { CrearProductoDto } from '../productos/productos.dto.js';
 import { CrearPromocionDto } from '../promociones/promociones.dto.js';
 import { CrearRecompensaDto } from '../recompensas/recompensas.dto.js';
 
-export class ProductoDto extends OmitType(CrearProductoDto, ['precio']) {
+export class ProductoDto extends OmitType(CrearProductoDto, ['precio', 'imagenUrl', 'quitarImagen']) {
+  @ApiProperty({ description: 'URL de la imagen o cadena vacía si no tiene foto' })
+  imagenUrl!: string;
+
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -14,7 +17,10 @@ export class ProductoDto extends OmitType(CrearProductoDto, ['precio']) {
   activo!: boolean;
 }
 
-export class PromocionDto extends CrearPromocionDto {
+export class PromocionDto extends OmitType(CrearPromocionDto, ['imagenUrl', 'quitarImagen']) {
+  @ApiProperty({ description: 'URL de la imagen o cadena vacía si no tiene foto' })
+  imagenUrl!: string;
+
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -22,7 +28,10 @@ export class PromocionDto extends CrearPromocionDto {
   activo!: boolean;
 }
 
-export class RecompensaDto extends CrearRecompensaDto {
+export class RecompensaDto extends OmitType(CrearRecompensaDto, ['imagenUrl', 'quitarImagen']) {
+  @ApiProperty({ description: 'URL de la imagen o cadena vacía si no tiene foto' })
+  imagenUrl!: string;
+
   @ApiProperty({ format: 'uuid' })
   id!: string;
 

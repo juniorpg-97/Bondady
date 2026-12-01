@@ -8,9 +8,9 @@ import { Protegido } from '../auth/auth.guards.js';
 import type { SolicitudAutenticada } from '../auth/auth.guards.js';
 import { Rol } from '../generated/prisma/client.js';
 import { EditarPerfilDto, GuardarMascotaDto } from './perfil.dto.js';
-import { limiteFoto, PerfilService } from './perfil.service.js';
-
-type Foto = { buffer: Buffer; mimetype: string; size: number };
+import { limiteFoto } from '../imagenes/foto.js';
+import type { Archivo } from '../imagenes/foto.js';
+import { PerfilService } from './perfil.service.js';
 const FotoInterceptor = FileInterceptor('foto', {
   limits: { fileSize: limiteFoto, files: 1, fields: 6, fieldSize: 1024 },
 });
@@ -31,7 +31,7 @@ export class PerfilController {
   @Header('Cache-Control', 'no-store')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FotoInterceptor)
-  editar(@Req() req: SolicitudAutenticada, @Body() dto: EditarPerfilDto, @UploadedFile() foto?: Foto) {
+  editar(@Req() req: SolicitudAutenticada, @Body() dto: EditarPerfilDto, @UploadedFile() foto?: Archivo) {
     return this.servicio.editar(req.user.id, dto, foto);
   }
 
@@ -45,7 +45,7 @@ export class PerfilController {
   @Header('Cache-Control', 'no-store')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FotoInterceptor)
-  crearMascota(@Req() req: SolicitudAutenticada, @Body() dto: GuardarMascotaDto, @UploadedFile() foto?: Foto) {
+  crearMascota(@Req() req: SolicitudAutenticada, @Body() dto: GuardarMascotaDto, @UploadedFile() foto?: Archivo) {
     return this.servicio.guardarMascota(req.user.id, dto, foto);
   }
 
@@ -54,7 +54,7 @@ export class PerfilController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FotoInterceptor)
   editarMascota(@Req() req: SolicitudAutenticada, @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: GuardarMascotaDto, @UploadedFile() foto?: Foto) {
+    @Body() dto: GuardarMascotaDto, @UploadedFile() foto?: Archivo) {
     return this.servicio.guardarMascota(req.user.id, dto, foto, id);
   }
 

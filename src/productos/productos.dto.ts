@@ -1,9 +1,12 @@
+import { Transform } from 'class-transformer';
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { IsNumber, Max, Min, ValidateBy } from 'class-validator';
 import { ContenidoDto } from '../catalogo/contenido.dto.js';
 
 export class CrearProductoDto extends ContenidoDto {
   @ApiProperty({ minimum: 0, maximum: 99999999.99 })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' && /^\d+(?:\.\d{1,2})?$/.test(value) ? Number(value) : value)
   @IsNumber()
   @ValidateBy({
     name: 'precisionPrecio',
