@@ -43,7 +43,7 @@ describe.skipIf(!testUrl)('API con PostgreSQL', () => {
   async function registrar(alias: string) {
     const email = alias + '+' + run + '@example.com';
     const registro = await api().post('/auth/registro-cliente').send({
-      nombre: alias, email, password,
+      nombre: alias + ' Prueba', celular: '987 654 321', email, password,
     }).expect(201);
     expect(registro.body).toMatchObject({ email, rol: 'CLIENTE' });
     expect(registro.body).not.toHaveProperty('passwordHash');
@@ -126,8 +126,8 @@ describe.skipIf(!testUrl)('API con PostgreSQL', () => {
 
   it('registra una sola tarjeta por cliente y revierte el usuario si falla su tarjeta', async () => {
     const email = 'atomico+' + run + '@example.com';
-    const registrarDuplicado = () => api().post('/auth/registro-cliente').send({ nombre: 'Cliente', email, password });
-    await api().post('/auth/registro-cliente').send({ nombre: 'Cliente', email, password, rol: 'ADMINISTRADOR' }).expect(400);
+    const registrarDuplicado = () => api().post('/auth/registro-cliente').send({ nombre: 'Cliente Prueba', celular: '987 654 321', email, password });
+    await api().post('/auth/registro-cliente').send({ nombre: 'Cliente Prueba', celular: '987 654 321', email, password, rol: 'ADMINISTRADOR' }).expect(400);
     const resultados = await Promise.all([registrarDuplicado(), registrarDuplicado()]);
     expect(resultados.map(({ status }) => status).sort()).toEqual([201, 409]);
     const usuarios = await db.usuario.findMany({ where: { email }, include: { tarjeta: true } });
@@ -153,7 +153,7 @@ describe.skipIf(!testUrl)('API con PostgreSQL', () => {
     await api().get(ruta).expect(401);
     await api().get(ruta).set(bearer(personal)).expect(403);
     await api().get(ruta).set(bearer(cliente)).expect(200).expect(({ body }) => {
-      expect(body).toMatchObject({ celular: null, foto: null, fechaNacimiento: null });
+      expect(body).toMatchObject({ nombre: 'cliente Prueba', celular: '987 654 321', foto: null, fechaNacimiento: null });
     });
     const datos = {
       nombre: 'Titular actualizado', celular: '001 987 654', fechaNacimiento: '1995-08-16',

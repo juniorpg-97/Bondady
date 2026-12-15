@@ -1,6 +1,6 @@
 import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEmail, IsString, Length, MaxLength, ValidateBy } from 'class-validator';
+import { IsBoolean, IsEmail, IsString, Length, Matches, MaxLength, ValidateBy } from 'class-validator';
 
 export class CredencialesDto {
   @ApiProperty({ example: 'cliente@example.com' })
@@ -28,6 +28,18 @@ export class CrearUsuarioDto extends CredencialesDto {
   @IsString()
   @Length(1, 120)
   nombre!: string;
+}
+
+export class RegistroClienteDto extends CrearUsuarioDto {
+  @Matches(/\S\s+\S/, { message: 'Ingresa nombres y apellidos.' })
+  declare nombre: string;
+
+  @ApiProperty({ maxLength: 40, example: '+51 987 654 321' })
+  @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value)
+  @IsString()
+  @MaxLength(40)
+  @Matches(/^\+?(?=(?:\D*\d){7})[\d ()-]+$/, { message: 'Ingresa un número de celular válido.' })
+  celular!: string;
 }
 
 export class EditarPersonalDto extends PartialType(CrearUsuarioDto, { skipNullProperties: false }) {}

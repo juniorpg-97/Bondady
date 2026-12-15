@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { validationOptions } from '../dist/src/auth/auth.guards.js';
-import { CrearUsuarioDto } from '../dist/src/usuarios/usuarios.dto.js';
+import { CrearUsuarioDto, RegistroClienteDto } from '../dist/src/usuarios/usuarios.dto.js';
 import { CrearProductoDto } from '../dist/src/productos/productos.dto.js';
 import { EditarRecompensaDto } from '../dist/src/recompensas/recompensas.dto.js';
 import { PaginacionDto } from '../dist/src/fidelizacion/fidelizacion.dto.js';
@@ -10,6 +10,18 @@ import { PaginacionDto } from '../dist/src/fidelizacion/fidelizacion.dto.js';
 const pipe = new ValidationPipe(validationOptions);
 
 describe('Validación de contratos', () => {
+  it('exige nombre completo y celular solo en el registro público', async () => {
+    const meta = { type: 'body', metatype: RegistroClienteDto } as const;
+    const datos = { nombre: ' Rosa Díaz ', email: ' ROSA@EXAMPLE.COM ', password: 'clave-de-prueba' };
+    for (const celular of [undefined, '', ' ', 'abc', '123', '9'.repeat(41)]) {
+      await expect(pipe.transform({ ...datos, celular }, meta)).rejects.toMatchObject({ status: 400 });
+    }
+    const celular = '+51 987 654 321';
+    await expect(pipe.transform({ ...datos, celular, nombre: 'Rosa' }, meta)).rejects.toMatchObject({ status: 400 });
+    await expect(pipe.transform({ ...datos, celular: ' ' + celular + ' ' }, meta))
+      .resolves.toMatchObject({ nombre: 'Rosa Díaz', email: 'rosa@example.com', celular });
+  });
+
   it('normaliza nombre y correo en el registro', async () => {
     await expect(pipe.transform(
       { nombre: '  Rosa  ', email: ' ROSA@EXAMPLE.COM ', password: 'clave-de-prueba' },

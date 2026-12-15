@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import { randomBytes } from 'node:crypto';
 import { Prisma, Rol } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.module.js';
-import { CrearUsuarioDto, EditarPersonalDto } from './usuarios.dto.js';
+import { CrearUsuarioDto, EditarPersonalDto, RegistroClienteDto } from './usuarios.dto.js';
 
 export const usuarioPublico = {
   id: true, nombre: true, email: true, rol: true, activo: true, creadoEn: true,
@@ -13,7 +13,7 @@ export const usuarioPublico = {
 export class UsuariosService {
   constructor(private readonly db: PrismaService) {}
 
-  async crear(dto: CrearUsuarioDto, rol: typeof Rol.CLIENTE | typeof Rol.PERSONAL) {
+  async crear(...[dto, rol]: [RegistroClienteDto, typeof Rol.CLIENTE] | [CrearUsuarioDto, typeof Rol.PERSONAL]) {
     const passwordHash = await bcrypt.hash(dto.password, 12);
     try {
       return await this.db.usuario.create({
@@ -22,7 +22,7 @@ export class UsuariosService {
           email: dto.email,
           passwordHash,
           rol,
-          ...(rol === Rol.CLIENTE && { tarjeta: { create: { codigo: randomBytes(32).toString('base64url') } } }),
+          ...(rol === Rol.CLIENTE && { celular: dto.celular, tarjeta: { create: { codigo: randomBytes(32).toString('base64url') } } }),
         },
         select: usuarioPublico,
       });
